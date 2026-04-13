@@ -1,6 +1,6 @@
 # API La Hornilla
 
-API REST construida con **FastAPI** como base para las aplicaciones de gestión de La Hornilla. Diseñada con arquitectura modular, autenticación JWT, y soporte para despliegue local, en datacenter y en **Google Cloud Run**.
+API REST construida con **FastAPI** como base para las aplicaciones de gestión de La Hornilla. Arquitectura modular, autenticación JWT, docs personalizadas, y soporte para despliegue local, datacenter y **Google Cloud Run**.
 
 ---
 
@@ -11,7 +11,8 @@ API REST construida con **FastAPI** como base para las aplicaciones de gestión 
 - [Variables de entorno](#variables-de-entorno)
 - [Ejecutar el servidor](#ejecutar-el-servidor)
 - [Estructura del proyecto](#estructura-del-proyecto)
-- [Endpoints de prueba](#endpoints-disponibles-de-prueba)
+- [Endpoints disponibles](#endpoints-disponibles)
+- [Dependencias principales](#dependencias-principales)
 
 ---
 
@@ -30,7 +31,6 @@ API REST construida con **FastAPI** como base para las aplicaciones de gestión 
 # 1. Clonar el repositorio
 git clone <url-del-repositorio>
 
-
 # 2. Crear entorno virtual
 python -m venv venv
 source venv/bin/activate       # Linux / macOS
@@ -41,7 +41,6 @@ pip install -r requirements.txt
 
 # 4. Configurar variables de entorno
 # Editar .env con tus credenciales (ver sección Variables de entorno)
-
 ```
 
 ---
@@ -53,9 +52,6 @@ Copia `.env.example` como `.env` y completa los valores:
 ```env
 # Modo debug (True en desarrollo, False en producción)
 DEBUG=True
-
-# Puerto del servidor de desarrollo
-DEV_PORT=8000
 
 # --- Conexión a base de datos (modo local / datacenter) ---
 DB_HOST=localhost
@@ -69,7 +65,7 @@ DB_NAME=nombre_base_de_datos
 # DATABASE_URL=mysql+pymysql://usuario:contraseña@/nombre_db?unix_socket=/cloudsql/proyecto:region:instancia
 
 # --- Seguridad JWT ---
-# IMPORTANTE: Cambiar por una clave secreta larga y aleatoria en produccion
+# IMPORTANTE: Cambiar por una clave secreta larga y aleatoria en producción
 JWT_SECRET_KEY=cambia_esto_en_produccion
 ```
 
@@ -95,10 +91,10 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 
 ### Documentación interactiva
 
-| Interfaz | URL |
-|----------|-----|
-| Swagger UI | http://localhost:8000/docs |
-| ReDoc | http://localhost:8000/redoc |
+| Interfaz     | URL                              |
+|--------------|----------------------------------|
+| Swagger UI   | http://localhost:8000/docs       |
+| ReDoc        | http://localhost:8000/redoc      |
 | OpenAPI JSON | http://localhost:8000/openapi.json |
 
 ---
@@ -106,47 +102,51 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ## Estructura del proyecto
 
 ```
-API_BASE-main/
+API-BASE-LH/
 ├── .env.example          # Plantilla de variables de entorno (sin valores reales)
-├── .gitignore            # Archivos excluidos del repositorio
+├── .gitignore
 ├── Dockerfile            # Imagen Docker para producción
-├── README.md             # Este archivo
-├── config.py             # Carga y expone la configuración desde .env
-├── main.py               # Punto de entrada de la aplicación FastAPI
-├── requirements.txt      # Dependencias Python
-├── run_dev.py            # Script de desarrollo con hot-reload y auto-browser
+├── README.md
+├── config.py             # Carga la configuración desde .env
+├── main.py               # Entry point de FastAPI
+├── requirements.txt
+├── run_dev.py            # Script de desarrollo (hot-reload + auto-browser)
+├── static/               # Archivos estáticos (logo, etc.) → /static
 ├── routers/
 │   ├── __init__.py
 │   └── README.md         # Guía para crear nuevos módulos de endpoints
 └── utils/
     ├── __init__.py
-    ├── auth.py           # Utilidades JWT (crear y validar tokens)
-    └── db.py             # Conexión a MySQL (local/datacenter y Cloud SQL)
+    ├── auth.py           # JWT: crear/validar access token y refresh token
+    ├── db.py             # Conexión MySQL (local/datacenter y Cloud SQL)
+    └── docs_html.py      # HTML personalizado para Swagger UI (/docs)
 ```
 
 ---
 
-## Endpoints disponibles de prueba.
+## Endpoints disponibles
 
-### Utilidades base
+### Sistema
 
-| Método | Endpoint | Descripción | Auth |
-|--------|----------|-------------|------|
-| GET | `/api/test-db` | Verifica la conexión a la base de datos | No |
-| GET | `/api/config` | Muestra la configuración activa (sin contraseñas) | No |
+| Método | Endpoint  | Descripción          | Auth |
+|--------|-----------|----------------------|------|
+| GET    | `/api/`   | Estado de la API     | No   |
 
+### Base de datos
 
+| Método | Endpoint       | Descripción                      | Auth |
+|--------|----------------|----------------------------------|------|
+| GET    | `/api/db/ping` | Verifica conexión a MySQL        | No   |
 
+---
 
 ## Dependencias principales
 
-| Librería | Versión | Uso |
-|----------|---------|-----|
-| fastapi | 0.115.0 | Framework web |
-| uvicorn | 0.30.6 | Servidor ASGI |
-| python-jose | 3.3.0 | JWT (crear y validar tokens) |
-| bcrypt | 4.3.0 | Hash de contraseñas |
-| mysql-connector-python | 9.2.0 | Driver MySQL |
-| python-dotenv | 1.0.1 | Carga de variables de entorno |
-
-
+| Librería                 | Versión | Uso                              |
+|--------------------------|---------|----------------------------------|
+| fastapi                  | 0.115.0 | Framework web                    |
+| uvicorn[standard]        | 0.30.6  | Servidor ASGI                    |
+| python-jose[cryptography]| 3.3.0   | JWT (crear y validar tokens)     |
+| bcrypt                   | 4.3.0   | Hash de contraseñas              |
+| mysql-connector-python   | 9.2.0   | Driver MySQL                     |
+| python-dotenv            | 1.0.1   | Carga de variables de entorno    |

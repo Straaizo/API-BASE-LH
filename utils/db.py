@@ -1,26 +1,3 @@
-"""
-Módulo de conexión a la base de datos MySQL.
-
-Soporta dos modos de conexión según las variables de entorno:
-
-┌──────────────────────────────────────────────────────────────────────────────┐
-│  MODO 1 — DATACENTER / SERVIDOR REMOTO / LOCAL (recomendado para desarrollo) │
-│                                                                              │
-│  Dejar DATABASE_URL vacía y configurar:                                      │
-│    DB_HOST     = IP o hostname del servidor  (ej: 192.168.10.5)             │
-│    DB_PORT     = puerto MySQL                (ej: 3306)                     │
-│    DB_USER     = usuario                                                     │
-│    DB_PASSWORD = contraseña                                                  │
-│    DB_NAME     = nombre de la base de datos                                  │
-├──────────────────────────────────────────────────────────────────────────────┤
-│  MODO 2 — GOOGLE CLOUD RUN + CLOUD SQL (producción en GCP)                  │
-│                                                                              │
-│  Definir DATABASE_URL con formato unix socket:                               │
-│    DATABASE_URL = mysql+pymysql://user:pass@/dbname?unix_socket=             │
-│                   /cloudsql/proyecto:region:instancia                        │
-└──────────────────────────────────────────────────────────────────────────────┘
-"""
-
 import mysql.connector
 from config import Config
 import re
